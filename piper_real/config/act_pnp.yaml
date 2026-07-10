@@ -1,0 +1,46 @@
+# ============================================================
+# piper 真机 · ACT · 抓放任务  统一配置
+#   采集:  python collect_data.py  --config_path=config/act_pnp.yaml
+#   可视化: python visualize_data.py --config_path=config/act_pnp.yaml
+#   训练:  python train.py         --config_path=config/act_pnp.yaml
+#   部署:  python deploy.py        --config_path=config/act_pnp.yaml
+# ACT 是模仿学习策略，无需预训练基座，从零训练即可。
+# ============================================================
+
+task: "Pick up the apple and put it into the basket."
+fps: 30
+
+# ---- 采集 ----
+collect:
+  repo_id: jokeru/record_p3_apple
+  num_episodes: 50
+  reset_time_s: 5
+  episode_time_s: 60
+  push_to_hub: true
+  private: false
+  display_data: true
+
+# ---- 训练 ----
+train:
+  policy_type: act
+  dataset_repo_id: jokeru/record_p3_apple   # 不填则回退到 collect.repo_id
+  output_dir: ./outputs/act_pnp
+  job_name: act_pnp
+  device: cuda
+  batch_size: 8
+  steps: 100000
+  save_freq: 20000
+  log_freq: 100
+  wandb_enable: false
+  # 策略专属超参(透传为 --policy.xxx)：真机常用较大动作块
+  policy_overrides:
+    chunk_size: 50
+    n_action_steps: 50
+
+# ---- 部署 ----
+deploy:
+  policy_path: ./outputs/act_pnp/checkpoints/last/pretrained_model
+  eval_repo_id: jokeru/eval_act_apple
+  num_episodes: 10
+  push_to_hub: false
+  display_data: true

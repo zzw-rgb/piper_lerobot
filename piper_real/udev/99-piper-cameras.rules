@@ -1,0 +1,31 @@
+# ============================================================
+# Piper 三路相机 udev 别名规则模板
+# 作用:把系统随机分配的 /dev/videoN 固定映射成稳定别名 /dev/video_top|wrist|down,
+#      因为 PIPERFollowerConfig 里相机路径是硬编码这三个别名的。
+#
+# 【为什么需要】重启或重插 USB 后 /dev/videoN 的编号会漂移;不用别名,采集/部署会连错相机或打不开。
+#
+# 【怎么填(必须按实机取值,不能照抄下面的占位值)】
+#   1) 列出所有相机及其 /dev/videoN:
+#        v4l2-ctl --list-devices
+#      每个 UVC 相机通常暴露多个 videoN,采集节点一般是 ATTR{index}==0 那个。
+#   2) 对每个目标节点查稳定属性(优先用相机序列号 serial,唯一性最好;或用物理 USB 口 KERNELS,即接口位置固定):
+#        udevadm info -a -n /dev/videoN | grep -E 'ATTRS\{serial\}|KERNELS=='
+#   3) 用查到的值替换下面每条规则里的占位符,三路分别对应 top/wrist/down。
+#
+# 【安装】
+#   sudo cp 99-piper-cameras.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+#   ls -l /dev/video_top /dev/video_wrist /dev/video_down   # 三个符号链接都在即成功
+# ============================================================
+
+# —— 方式 A:按相机序列号(推荐,换 USB 口也不变) ——
+SUBSYSTEM=="video4linux", ATTRS{serial}=="<TOP相机序列号>",   ATTR{index}=="0", SYMLINK+="video_top"
+SUBSYSTEM=="video4linux", ATTRS{serial}=="<WRIST相机序列号>", ATTR{index}=="0", SYMLINK+="video_wrist"
+SUBSYSTEM=="video4linux", ATTRS{serial}=="<DOWN相机序列号>",  ATTR{index}=="0", SYMLINK+="video_down"
+
+# —— 方式 B:按物理 USB 口位置(相机无唯一序列号时用;换口会失效) ——
+# 注释掉上面三条,改用下面三条,并把 KERNELS 换成 udevadm 查到的接口地址(形如 "1-3:1.0")。
+# SUBSYSTEM=="video4linux", KERNELS=="<TOP口地址>",   ATTR{index}=="0", SYMLINK+="video_top"
+# SUBSYSTEM=="video4linux", KERNELS=="<WRIST口地址>", ATTR{index}=="0", SYMLINK+="video_wrist"
+# SUBSYSTEM=="video4linux", KERNELS=="<DOWN口地址>",  ATTR{index}=="0", SYMLINK+="video_down"

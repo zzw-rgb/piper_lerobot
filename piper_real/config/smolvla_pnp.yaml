@@ -1,0 +1,51 @@
+# ============================================================
+# piper 真机 · SmolVLA · 抓放任务  统一配置
+#   采集:  python collect_data.py  --config_path=config/smolvla_pnp.yaml
+#   可视化: python visualize_data.py --config_path=config/smolvla_pnp.yaml
+#   训练:  python train.py         --config_path=config/smolvla_pnp.yaml
+#   部署:  python deploy.py        --config_path=config/smolvla_pnp.yaml
+# SmolVLA 是轻量视觉-语言-动作模型，训练前会自动下载基座权重。
+# ============================================================
+
+task: "Pick up the apple and put it into the basket."
+fps: 30
+
+# ---- 采集 ----
+collect:
+  repo_id: jokeru/record_p3_apple
+  num_episodes: 50
+  reset_time_s: 5
+  episode_time_s: 60
+  push_to_hub: true
+  private: false
+  display_data: true
+
+# ---- 训练 ----
+train:
+  policy_type: smolvla
+  pretrained_path: lerobot/smolvla_base            # 基座权重(首次训练自动下载)
+  dataset_repo_id: jokeru/record_p3_apple          # 不填则回退到 collect.repo_id
+  # 默认不推送 Hub;需要推送再取消注释并填 policy_repo_id 与 push_to_hub: true
+  # policy_repo_id: jokeru/smolvla_pick_and_place
+  # push_to_hub: true
+  output_dir: ./outputs/smolvla_pnp
+  job_name: smolvla_pnp
+  device: cuda
+  # 注意:SmolVLAConfig 没有 dtype/compile_model/gradient_checkpointing 字段(那是 pi05 专属),
+  # 加了会被 draccus 判为未知参数而报错。要 bf16 混精请用:accelerate launch --mixed_precision=bf16 train.py ...
+  batch_size: 8
+  steps: 200000
+  save_freq: 20000
+  log_freq: 100
+  wandb_enable: false
+  policy_overrides:
+    chunk_size: 50
+    n_action_steps: 50
+
+# ---- 部署 ----
+deploy:
+  policy_path: ./outputs/smolvla_pnp/checkpoints/last/pretrained_model
+  eval_repo_id: jokeru/eval_smolvla_apple
+  num_episodes: 10
+  push_to_hub: false
+  display_data: true

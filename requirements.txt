@@ -1,0 +1,20 @@
+# ============================================================
+# piper 真机运行依赖(Linux)。一条命令装齐：
+#     pip install -r requirements.txt
+#
+# 说明：
+#   -e .[pi,smolvla]  以 editable 方式安装本仓库定制版 LeRobot + pi05/SmolVLA 策略依赖，
+#                     核心已含 torch / opencv-python-headless / draccus / rerun / datasets 等；
+#                     不含 mujoco/gym 等仿真依赖(piper 真机用不到，避免多余编译、更稳)。
+#   pyyaml            封装脚本读取任务 YAML 用。
+#   piper_sdk         AgileX Piper SDK，真机 CAN 通信必需。
+#   python-can        SocketCAN 后端，真机 CAN 通信必需。
+#
+# 只训练/可视化(不接真机)：可注释掉 piper_sdk / python-can 两行。
+# 只跑 ACT(不用 pi05/SmolVLA)：可把 -e .[pi,smolvla] 简化为 -e .
+# ============================================================
+
+-e .[pi,smolvla]
+pyyaml>=6.0
+piper_sdk
+python-can>=4.0

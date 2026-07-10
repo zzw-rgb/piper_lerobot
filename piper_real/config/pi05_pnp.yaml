@@ -1,0 +1,50 @@
+# ============================================================
+# piper 真机 · pi05 · 抓放任务  统一配置
+# 一个文件驱动 采集(collect) / 训练(train) / 部署(deploy) 三步。
+#   采集:  python collect_data.py  --config_path=config/pi05_pnp.yaml
+#   可视化: python visualize_data.py --config_path=config/pi05_pnp.yaml
+#   训练:  python train.py         --config_path=config/pi05_pnp.yaml
+#   部署:  python deploy.py        --config_path=config/pi05_pnp.yaml
+# 相机(top/wrist/down)默认值已写在 PIPERFollowerConfig 里，此处无需重复填写。
+# ============================================================
+
+task: "Pick up the apple and put it into the basket."   # 语言指令(single_task)，采集与部署共用
+fps: 30                                                  # 录制帧率，与相机 fps 一致
+
+# ---- 采集(lerobot-record + piper_leader 遥操作) ----
+collect:
+  repo_id: jokeru/record_p3_apple   # 采集数据集写到 HuggingFace 缓存，命名 用户名/数据集名
+  num_episodes: 50                  # 采集回合数
+  reset_time_s: 5                   # 每回合之间留给人工复位(摆放物体)的秒数
+  episode_time_s: 60                # 单回合最长录制秒数
+  push_to_hub: true                 # 采集结束后自动上传 Hub
+  private: false                    # 上传为私有仓库
+  display_data: true                # 用 rerun 实时显示各路相机
+
+# ---- 训练(lerobot-train) ----
+train:
+  policy_type: pi05                                  # 策略类型
+  pretrained_path: lerobot/pi05_base                 # 预训练基座权重(首次训练会自动下载)
+  # 默认训练用刚采集的数据集(与 collect.repo_id 一致,开箱即用);
+  # 若要在合并后的多水果集上训练,改成 jokeru/pick_and_place(需先把各 record_p3_* 合并并存到本地缓存/Hub)。
+  dataset_repo_id: jokeru/record_p3_apple
+  # policy_repo_id + push_to_hub 都不填时默认不推送 Hub;需要推送再取消下面两行注释。
+  # policy_repo_id: jokeru/pi05_pick_and_place
+  # push_to_hub: true
+  output_dir: ./outputs/pi05_pick_and_place          # 检查点保存目录(相对 piper_real)
+  job_name: pi05_pick_and_place
+  batch_size: 1
+  steps: 400000
+  device: cuda
+  dtype: bfloat16
+  gradient_checkpointing: true
+  compile_model: true
+  wandb_enable: false
+
+# ---- 部署(lerobot-record + --policy.path) ----
+deploy:
+  policy_path: ./outputs/pi05_pick_and_place/checkpoints/last/pretrained_model  # 检查点 pretrained_model 目录
+  eval_repo_id: jokeru/eval_pi05_apple   # 部署评估回合录制写入的数据集名
+  num_episodes: 10                       # 评估回合数
+  push_to_hub: false                     # 评估录制默认不上传
+  display_data: true
