@@ -15,9 +15,17 @@ from .config_piper_follower import PIPERFollowerConfig
 logger = logging.getLogger(__name__)
 
 def get_motor_names(arm: dict[str, Any]) -> list[str]:
+    """按总线配置顺序展开电机名，保证状态与动作的 7 个维度一一对应。"""
     return [motor for arm_key, bus in arm.items() for motor in bus.motors]
 
 class PIPERFollower(Robot):
+    """LeRobot 中的 Piper 从臂（执行端）实现。
+
+    它把硬件编码器与三路相机组织成 observation（观测），把遥操作或策略产生的
+    action（动作）经 EMA 平滑后交给 ``PiperMotorsBus``。采集时还可把从臂真实回读
+    作为数据集动作，使训练目标更接近机械臂实际到达的位置。
+    """
+
     config_class = PIPERFollowerConfig
     name = "piper_follower"
 

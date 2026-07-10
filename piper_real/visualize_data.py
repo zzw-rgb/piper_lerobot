@@ -24,6 +24,7 @@ bootstrap()  # 须在 import lerobot 之前
 
 
 def build_argv(cfg: dict, extra: list[str]) -> list[str]:
+    """生成数据集回放命令，并在未指定时默认查看第 0 个回合。"""
     collect = cfg.get("collect", {})
     repo_id = collect.get("repo_id")
     if not repo_id:

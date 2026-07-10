@@ -25,6 +25,12 @@ from ..config import RobotConfig
 @RobotConfig.register_subclass("piper_follower")
 @dataclass
 class PIPERFollowerConfig(RobotConfig):
+    """Piper 从臂、三路相机和遥操作平滑参数的统一配置。
+
+    从臂是动作的执行端。默认相机名会成为数据集中的
+    ``observation.images.top/wrist/down``，因此采集、训练和部署必须保持一致。
+    """
+
     #cameras: dict[str, CameraConfig] = field(default_factory=dict)
     # # cameras
     cameras: dict[str, CameraConfig] = field(

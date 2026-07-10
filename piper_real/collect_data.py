@@ -30,6 +30,7 @@ bootstrap()  # 须在 import lerobot 之前
 
 
 def build_argv(cfg: dict, extra: list[str]) -> list[str]:
+    """把统一 YAML 的采集段翻译成原生 ``lerobot-record`` 参数列表。"""
     task = cfg.get("task")
     if not task:
         raise ValueError("配置缺少 `task`（single_task 语言指令）。")

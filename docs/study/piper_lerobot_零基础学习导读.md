@@ -1,6 +1,6 @@
 # piper_lerobot 零基础学习导读
 
-> 适用代码:`E:\EmbodiedAI\piper_lerobot`(HuggingFace **LeRobot** 库 + **Piper** 机械臂定制)
+> 适用代码:本仓库根目录(HuggingFace **LeRobot** 库 + **Piper** 机械臂定制)
 > 面向:会 Python、懂一点深度学习,但没读过这个库的人。
 > 目标:用最短路径搞懂「这个项目是什么、四条主线怎么跑通、我该按什么顺序读、哪里能改」。
 >
@@ -61,7 +61,9 @@ piper_lerobot/
 │   ├── policies/factory.py         ← make_policy:按名字造出策略
 │   └── async_inference/            ← 异步推理(显存不够时,推理放远程服务器)
 ├── examples/rtc/eval_with_real_robot.py  ← ★真机部署(pi05/pi0/smolvla)
-├── README.md / record.md / train_cmd.md  ← 作者写的运行命令合集
+├── README.md                     ← 项目总览、安装和真机运行命令
+├── CODE_LEARNING_PATH_zh.md      ← 规范化学习顺序与最小运行路径
+├── ANNOTATION_REPORT_zh.md       ← 本轮注释/文档整理报告
 └── docs/study/                     ← 本导读所在
 ```
 
@@ -182,7 +184,7 @@ dataset.save_episode()                             # 落盘 parquet + 编码 mp4
 
 2. **`robots/piper_follower/piper_follower.py : send_action` 的 EMA 平滑**:从臂对主臂目标做指数移动平均 `cmd = α·目标 + (1-α)·上次cmd`,抑制主臂抖动。`α` 由 `--robot.teleop_joint_alpha`(默认 0.25)、`--robot.teleop_gripper_alpha`(默认 0.5)控制,`1.0` 等价关闭平滑。
 
-3. **★方案 B(`record_action_from_follower=True`,默认开)**:存进数据集的 `action` **不是主臂原始指令,而是从臂执行后编码器读回的真实关节**。作者在 [record.md](../../record.md) 里说明了时间语义:同一帧 `observation` 在发送指令**前**采集、`action` 在发送**后**采集。这是本项目**最反直觉**的点,训练时按此一致使用即可;想恢复"action=主臂指令"设 `--robot.record_action_from_follower=false`。
+3. **★方案 B(`record_action_from_follower=True`,默认开)**:存进数据集的 `action` **不是主臂原始指令,而是从臂执行后编码器读回的真实关节**。从 [lerobot_record.py](../../src/lerobot/scripts/lerobot_record.py) 的 `record_loop` 可看到时间语义:同一帧 `observation` 在发送指令**前**采集、`action` 在发送**后**采集。这是本项目**最反直觉**的点,训练时按此一致使用即可;想恢复"action=主臂指令"设 `--robot.record_action_from_follower=false`。
 
 **一帧数据的确切结构**(Piper 默认配置):
 
@@ -312,7 +314,7 @@ lerobot-train \
 ```
 看到 loss 正常打印、`outputs/` 下生成 checkpoint 即说明训练主线通了。
 
-**② 遥操作 / 采数据**(需真机 + 相机,见 [record.md](../../record.md) 完整命令):
+**② 遥操作 / 采数据**(需真机 + 相机,见 [README.md](../../README.md) 的完整准备步骤):
 ```bash
 bash find_all_can_port.sh
 bash can_activate.sh can_master 1000000 "<你的主臂CAN口>"
@@ -322,7 +324,7 @@ lerobot-teleoperate --robot.type=piper_follower --teleop.type=piper_leader --dis
 
 **③ 想确认某个张量形状**:在 [modeling_act.py](../../src/lerobot/policies/act/modeling_act.py) 的 `ACT.forward` 里临时加 `print(actions.shape)`,再跑命令①,观察输出(应为 `(B, chunk_size, 7)`)。
 
-**④ 完整训练/评测/pi05/异步推理命令**:见 [README.md](../../README.md)、[train_cmd.md](../../train_cmd.md)。
+**④ 完整采集/训练/部署命令**:见 [README.md](../../README.md) 和 [piper_real 操作手册](../../piper_real/README.md)。
 
 ---
 

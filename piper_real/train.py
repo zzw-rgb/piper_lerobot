@@ -29,6 +29,7 @@ bootstrap()  # 须在 import lerobot 之前
 
 
 def build_argv(cfg: dict, extra: list[str]) -> list[str]:
+    """把 YAML 的训练段转换为 ``lerobot-train`` 参数，不在此实现训练算法。"""
     train = cfg.get("train", {})
     if "policy_type" not in train:
         raise ValueError("配置缺少 `train.policy_type`（如 pi05 / act / smolvla）。")

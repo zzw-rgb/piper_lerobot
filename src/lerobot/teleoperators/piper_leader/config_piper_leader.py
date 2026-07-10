@@ -22,5 +22,8 @@ from ..config import TeleoperatorConfig
 @TeleoperatorConfig.register_subclass("piper_leader")
 @dataclass
 class PIPERLeaderConfig(TeleoperatorConfig):
-    """没有额外字段;仅沿用基类 TeleoperatorConfig 的字段。"""
+    """Piper 主臂配置。
+
+    当前没有额外字段；CAN 接口 ``can_master`` 在实现类中固定，用于明确区分主臂与从臂。
+    """
     pass

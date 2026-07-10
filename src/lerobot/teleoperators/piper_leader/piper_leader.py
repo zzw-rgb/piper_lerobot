@@ -12,6 +12,11 @@ from .config_piper_leader import PIPERLeaderConfig
 logger = logging.getLogger(__name__)
 
 class PIPERLeader(Teleoperator):
+    """LeRobot 中的 Piper 主臂（遥操作端）实现。
+
+    主臂不执行策略，只读取操作者拖动后的 6 个关节角和夹爪行程，并把这 7 维数据
+    作为 follower 的目标动作。它是示教数据中专家动作的来源。
+    """
 
     config_class = PIPERLeaderConfig
     name = "piper_leader"

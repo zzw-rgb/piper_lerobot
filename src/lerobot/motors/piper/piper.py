@@ -1,3 +1,15 @@
+"""Piper 机械臂的 LeRobot 电机总线适配层。
+
+本模块位于“LeRobot 统一机器人接口”和 ``piper_sdk`` 之间，负责三件事：
+
+1. 通过 Linux SocketCAN 连接 Piper；
+2. 在 LeRobot 使用的弧度/米与 SDK 使用的整数单位之间换算；
+3. 把 6 个关节和 1 个夹爪组织成固定的 7 维动作。
+
+初学者阅读时应重点关注 ``action_pos_dict_from_piper_read``、``write`` 和 ``read``。
+它们共同决定了数据集中的状态/动作单位，也决定了策略输出如何真正驱动硬件。
+"""
+
 import time
 from dataclasses import dataclass
 from typing import Any
@@ -25,12 +37,20 @@ def action_pos_dict_from_piper_read(raw: dict[str, Any]) -> dict[str, float]:
 
 @dataclass
 class PiperMotorsBusConfig:
+    """描述一条 Piper CAN 总线及其电机名称映射。
+
+    ``can_name`` 是 Linux SocketCAN 接口名；``motors`` 保存 LeRobot 特征名到
+    ``(电机编号, 型号名)`` 的映射。Piper 当前固定使用 6 个关节加 1 个夹爪。
+    """
+
     can_name: str
     motors: dict[str, tuple[int, str]]
 
 class PiperMotorsBus:
-    """
-        对Piper SDK的二次封装
+    """把 Piper SDK 封装成供 follower/leader 共用的电机总线。
+
+    该类不是策略模型，而是机器人控制器（robot controller）的硬件侧适配层。
+    上层传入 7 维目标位置，``write`` 将其换算后下发；``read`` 则读取编码器原始值。
     """
     def __init__(self, 
                  config: PiperMotorsBusConfig):
@@ -57,9 +77,11 @@ class PiperMotorsBus:
 
 
     def connect(self, enable:bool) -> bool:
-        '''
-            使能机械臂并检测使能状态,尝试5s,如果使能超时则退出程序
-        '''
+        """请求机械臂使能或失能，并轮询 6 个关节驱动器的状态。
+
+        参数 ``enable`` 为 ``True`` 时允许上层发送动作；为 ``False`` 时关闭关节和夹爪。
+        返回值表示本次状态切换是否达到目标。真实硬件超时行为需要在 Piper 上继续验证。
+        """
         enable_flag = False
         loop_flag = False
         # 设置超时时间（秒）
@@ -151,9 +173,10 @@ class PiperMotorsBus:
         self.piper.GripperCtrl(abs(gripper_range), 1000, 0x01, 0) # 下发夹爪目标(力度 1000、使能)
 
     def read(self) -> dict[str, Any]:
-        """
-            - 机械臂关节消息,单位0.001度
-            - 机械臂夹爪消息
+        """读取 6 个关节和夹爪的 SDK 原始值。
+
+        返回值尚未换算：关节单位为 0.001 度，夹爪为 SDK 的 0.001 mm 整数表示。
+        上层通常应调用 ``read_action_positions`` 获取弧度/米形式的数据。
         """
         joint_msg = self.piper.GetArmJointMsgs()
         joint_state = joint_msg.joint_state
@@ -176,13 +199,9 @@ class PiperMotorsBus:
         return action_pos_dict_from_piper_read(self.read())
 
     def safe_disconnect(self):
-        """ 
-            移动到安全断开位置(回到预设的安全关节位形)
-        """
+        """先下发预设安全位形；实际失能由调用方随后执行。"""
         self.write(target_joint=self.safe_disable_position)
 
     def safe_disconnect_master(self):
-        """ 
-            移动到安全断开位置(回到预设的安全关节位形)
-        """
+        """主臂安全断开预留接口；当前主流程未调用，需结合真机确认。"""
         self.write_master(target_joint=self.safe_disable_position)

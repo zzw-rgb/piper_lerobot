@@ -29,6 +29,7 @@ bootstrap()  # 须在 import lerobot 之前
 
 
 def build_argv(cfg: dict, extra: list[str]) -> list[str]:
+    """生成真机策略评估参数：加载检查点、执行动作并录制评估回合。"""
     task = cfg.get("task")
     if not task:
         raise ValueError("配置缺少 `task`（single_task 语言指令）。")
