@@ -1,3 +1,4 @@
+# Modified by zzw-rgb (2026) from the upstream version; see NOTICE.
 """Piper 机械臂的 LeRobot 电机总线适配层。
 
 本模块位于“LeRobot 统一机器人接口”和 ``piper_sdk`` 之间，负责三件事：

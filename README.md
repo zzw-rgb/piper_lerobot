@@ -1,8 +1,10 @@
 # Piper × LeRobot 真机模仿学习项目
 
-基于定制版 [LeRobot](https://github.com/huggingface/lerobot) 0.4.2 的 AgileX Piper 真机项目，覆盖“遥操作采集 → 数据核对 → 策略训练 → 真机部署 → 结果录制”的完整流程。
+基于 [jokeru8/piper_lerobot](https://github.com/jokeru8/piper_lerobot)（[LeRobot](https://github.com/huggingface/lerobot) 0.4.2 的 Piper 适配版）的 AgileX Piper 真机项目，覆盖“遥操作采集 → 数据核对 → 策略训练 → 真机部署 → 结果录制”的完整流程。
 
 仓库中的项目级入口统一放在 [`piper_real/`](piper_real/)；[`src/lerobot/`](src/lerobot/) 是底层框架和 Piper 硬件适配层。日常换任务、换数据集或调训练参数时，优先修改 YAML，不要直接改底层 LeRobot 源码。
+
+> **代码来源：** `src/lerobot/` 来自 Hugging Face LeRobot，其中的 Piper 适配（电机、主臂、从臂）来自 jokeru8。本仓库增加了 `piper_real/` 的一份 YAML 走完整流程的封装、前置自检和中文学习文档，并给部分上游文件补了中文注释。具体改动见 [`NOTICE`](NOTICE)。本仓库不是上述项目的官方版本。
 
 > [!WARNING]
 > 真机运行会驱动机械臂。首次运行、换 USB 口或更改动作表示后，请先空载、低速验证，并确保急停可用。本文档只能验证软件组织和命令构造，CAN 接线、相机序列号、关节限位与安全位形必须在现场确认。
@@ -257,4 +259,4 @@ python piper_real/deploy.py --config_path=piper_real/config/act_pnp.yaml --dry-r
 
 ## 许可证
 
-底层 LeRobot 代码沿用仓库根目录的 [`LICENSE`](LICENSE)。新增文档与 Piper 定制代码应在分发时一并保留原有版权和许可证声明。
+使用 [Apache-2.0 许可证](LICENSE)。再分发时请一并保留 [`NOTICE`](NOTICE) 和各文件原有的版权声明。

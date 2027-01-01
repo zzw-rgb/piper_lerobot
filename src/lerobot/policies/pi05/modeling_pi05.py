@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# Modified by zzw-rgb (2026) from the upstream version; see NOTICE.
 
 # Copyright 2025 Physical Intelligence and The HuggingFace Inc. team. All rights reserved.
 #

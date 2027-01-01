@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# Modified by zzw-rgb (2026) from the upstream version; see NOTICE.
 
 import logging
 import time

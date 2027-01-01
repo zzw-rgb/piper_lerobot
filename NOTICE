@@ -1,0 +1,38 @@
+piper_lerobot
+Modifications Copyright 2026 zzw-rgb
+
+This repository is a modified copy of Piper LeRobot
+(https://github.com/jokeru8/piper_lerobot), Copyright 2026 jokeru8,
+licensed under the Apache License, Version 2.0. The closest upstream
+version is commit 79fcd7d (2026-05-12).
+
+Piper LeRobot is based on Hugging Face LeRobot 0.4.2
+(https://github.com/huggingface/lerobot), Copyright 2024 The Hugging Face
+team and contributors, licensed under the Apache License, Version 2.0.
+
+Changes made in this repository:
+
+* Added: piper_real/ (one YAML per task for collecting, checking, training
+  and deploying), docs/, CODE_LEARNING_PATH_zh.md, ANNOTATION_REPORT_zh.md
+  and the README_zh.md files. The three CAN shell scripts in piper_real/
+  are modified from the upstream scripts of the same name.
+* Changed README.md, requirements.txt, .gitignore and the README.md files of
+  the act, diffusion, groot, smolvla, tdmpc and vqbet policies.
+* Changed: comments and docstrings only, translated into or written in
+  Chinese; the program logic of these files is unchanged:
+    examples/rtc/eval_with_real_robot.py
+    src/lerobot/motors/piper/piper.py
+    src/lerobot/policies/act/configuration_act.py
+    src/lerobot/policies/act/modeling_act.py
+    src/lerobot/policies/act/processor_act.py
+    src/lerobot/policies/pi05/configuration_pi05.py
+    src/lerobot/policies/pi05/modeling_pi05.py
+    src/lerobot/policies/rtc/modeling_rtc.py
+    src/lerobot/robots/piper_follower/config_piper_follower.py
+    src/lerobot/robots/piper_follower/piper_follower.py
+    src/lerobot/scripts/lerobot_eval.py
+    src/lerobot/scripts/lerobot_record.py
+    src/lerobot/scripts/lerobot_teleoperate.py
+    src/lerobot/scripts/lerobot_train.py
+    src/lerobot/teleoperators/piper_leader/config_piper_leader.py
+    src/lerobot/teleoperators/piper_leader/piper_leader.py
